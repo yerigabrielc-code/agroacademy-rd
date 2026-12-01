@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- AgroAcademy RD 2.0 · build 2026-12-01a · Auditoría 360: nombre del alumno escapado en los certificados del panel, exámenes de Sanidad, Engorde y Lechones con opciones rotadas, ventana de pago con los módulos reales, supabase-js 2.120.0 fijo y \b en ai-hv · build 2026-11-18a · Bovinos: de 8 a 16 módulos (razas y selección, parto y ternero, levante y engorde, ordeño, sequía, enfermedades, venta, proyecto final), 24 videos propios, 8 archivos de Excel, 8 calculadoras y fotos con crédito · Reproducción 14 módulos · Formulación 20 módulos -->
+<!-- AgroAcademy RD 2.0 · build 2026-12-01b · Precios revisados por profundidad (US$ 39 a 79, tasa RD$ 62), caché de precios con versión, artes y /cursos/ al día · build 2026-12-01a · Auditoría 360: nombre del alumno escapado en los certificados del panel, exámenes de Sanidad, Engorde y Lechones con opciones rotadas, ventana de pago con los módulos reales, supabase-js 2.120.0 fijo y \b en ai-hv · build 2026-11-18a · Bovinos: de 8 a 16 módulos (razas y selección, parto y ternero, levante y engorde, ordeño, sequía, enfermedades, venta, proyecto final), 24 videos propios, 8 archivos de Excel, 8 calculadoras y fotos con crédito · Reproducción 14 módulos · Formulación 20 módulos -->
 <html lang="es">
 <head>
 <meta charset="utf-8">
@@ -5136,9 +5136,9 @@ router();
 
   /* ---- PANEL DE PAGO (visible solo al "Crear cuenta") ---- */
   const PAYINFO={
-    usd:'US$97',
-    dop:'RD$5,900',
-    dopNote:'Referencial · equivale aprox. a RD$5,800–6,000 según la tasa del día.',
+    usd:'US$79',
+    dop:'RD$4,900',
+    dopNote:'Referencial · calculado a RD$ 62 por dólar; su banco puede aplicar otra tasa.',
     banks:[
       {bank:'Banco BHD',type:'Ahorros',acc:'32753310021',holder:'Yeri Gabriel Castillo García'},
       {bank:'Banco Popular',type:'Ahorros',acc:'793331422',holder:'Yeri Gabriel Castillo García'},
@@ -8981,7 +8981,7 @@ window.nxSubirCfg=async function(){
 
 /* ---------- panel de pago cuando no tiene acceso ---------- */
 const NXPAGO={
-  precio:'US$ 58', pesos:'RD$ 3,500',
+  precio:'US$ 69', pesos:'RD$ 4,280',
   cuentas:[['BHD','32753310021'],['Popular','793331422'],['Banreservas','9606583271']],
   titular:'Yeri Gabriel Castillo García', tipo:'Ahorros',
   wa:'https://wa.me/18295913373', correo:'yerigabrielc@gmail.com'
@@ -10087,7 +10087,7 @@ const NXTRES={
 
 /* ---------- 2 · la fachada: los dos cursos siempre visibles ---------- */
 const NXPAGO1={
-  precio:'US$ 97', pesos:'RD$ 5,900',
+  precio:'US$ 79', pesos:'RD$ 4,900',
   incluye:['12 módulos con el manejo completo de una granja porcina',
            'Evaluaciones, casos prácticos y proyecto final',
            'Descargables: manuales, checklists y plantillas de registro',
@@ -16984,7 +16984,7 @@ function rpTarjetaCatalogo(){
 
   var etiqueta = (esAdmin && !publicado) ? 'Oculto · solo usted lo ve' : 'Complementario avanzado';
   var pie = puede ? (esAdmin && !publicado ? 'Entrar → (oculto para estudiantes)' : 'Entrar →')
-          : (sinPagar ? '🔒 US$ 41 · se adquiere aparte →' : 'No habilitado');
+          : (sinPagar ? '🔒 ' + ((typeof agPrecio === 'function' && agPrecio('reproduccion')) || 'US$ 69') + ' · se adquiere aparte →' : 'No habilitado');
 
   var b = document.createElement('button');
   b.className = 'cs-c cs-c3' + (puede ? '' : (sinPagar ? ' pago' : ' off'));
@@ -21815,16 +21815,21 @@ if(typeof window.goto === 'function'){
 
 /* ---------- la tabla de precios, única y editable ---------- */
 var AGPRECIOS = {
-  porcicultura: {usd:97, nota:'Curso base · incluye el acceso a la plataforma'},
-  nutricion:    {usd:58, nota:'Se adquiere aparte'},
-  reproduccion: {usd:41, nota:'Se adquiere aparte'},
-  sanidad:      {usd:45, nota:'Se adquiere aparte'}
+  porcicultura: {usd:79, nota:'Curso base · incluye el acceso a la plataforma'},
+  nutricion:    {usd:69, nota:'Se adquiere aparte'},
+  reproduccion: {usd:69, nota:'Se adquiere aparte'},
+  sanidad:      {usd:39, nota:'Se adquiere aparte'}
 };
+/* La copia del navegador vale solo si es de la lista de precios vigente
+   (2026-12-01): una copia vieja no puede mostrar precios que ya no existen.
+   Después del inicio de sesión manda la nube (course_catalog). */
+var AGPRECIOS_V = '2026-12-01';
+window.agCacheVigente = function(){ try{ return localStorage.getItem('ag_precios_v') === AGPRECIOS_V; }catch(e){ return false; } };
 try{
-  var _ap = JSON.parse(localStorage.getItem('ag_precios') || 'null');
+  var _ap = agCacheVigente() ? JSON.parse(localStorage.getItem('ag_precios') || 'null') : null;
   if(_ap) Object.keys(_ap).forEach(function(k){ AGPRECIOS[k] = Object.assign(AGPRECIOS[k] || {}, _ap[k]); });
 }catch(e){}
-function agGuardarPrecios(){ try{ localStorage.setItem('ag_precios', JSON.stringify(AGPRECIOS)); }catch(e){} }
+function agGuardarPrecios(){ try{ localStorage.setItem('ag_precios', JSON.stringify(AGPRECIOS)); localStorage.setItem('ag_precios_v', AGPRECIOS_V); }catch(e){} }
 window.agPrecio = function(curso){
   var p = AGPRECIOS[curso];
   /* Sin precio fijado NO se inventa una cifra: se devuelve vacio. Un
@@ -23443,7 +23448,7 @@ var AGPAGO = {
     ico:'🐷', tag:'Curso base · incluye el acceso a la plataforma',
     n:'Porcicultura aplicada a República Dominicana',
     sub:'Es el curso con el que se abre su cuenta en AgroAcademy. Al confirmarse el pago, el instructor la activa y usted entra con el mismo correo con el que se registró.',
-    usd:97, pesos:'RD$ 5,900',
+    usd:79, pesos:'RD$ 4,900',
     incluye:[
       '12 módulos, de la instalación al proyecto final',
       'Manejo, sanidad, registros, economía y comercialización',
@@ -23456,7 +23461,7 @@ var AGPAGO = {
     ico:'🌽', tag:'Curso complementario avanzado',
     n:'Formulación y fabricación de alimentos balanceados',
     sub:'Este curso se adquiere aparte del de porcicultura. Al confirmarse el pago, el instructor le habilita el acceso y entra con la misma cuenta que ya tiene.',
-    usd:58, pesos:'RD$ 3,500',
+    usd:69, pesos:'RD$ 4,280',
     incluye:[
       '20 módulos: fundamentos y rutas para cerdos, pollos de engorde y ponedoras',
       '12 fórmulas verificadas, de porcentaje a batch de 2,000 kg',
@@ -23469,7 +23474,7 @@ var AGPAGO = {
     ico:'🐖', tag:'Curso complementario avanzado',
     n:'Reproducción porcina: celo, inseminación y manejo de marranas',
     sub:'Se adquiere por separado. Al confirmarse el pago, el instructor le habilita el acceso y entra con la misma cuenta que ya tiene.',
-    usd:41, pesos:'RD$ 2,500',
+    usd:69, pesos:'RD$ 4,280',
     incluye:[
       '14 módulos: celo, servicio, gestación, parto, maternidad, lactancia y selección de reproductoras',
       '14 calculadoras y 7 planillas de Excel',
@@ -23482,7 +23487,7 @@ var AGPAGO = {
     ico:'🛡️', tag:'Curso complementario avanzado',
     n:'Sanidad y bioseguridad porcina · PPA',
     sub:'Se adquiere por separado. Al confirmarse el pago, el instructor le habilita el acceso y entra con la misma cuenta que ya tiene.',
-    usd:45, pesos:'RD$ 2,700',
+    usd:39, pesos:'RD$ 2,420',
     incluye:[
       '10 módulos de prevención, control y respuesta ante la PPA',
       'El plan de bioseguridad de SU granja, escrito y puntuado',
@@ -23495,7 +23500,7 @@ var AGPAGO = {
     ico:'📈', tag:'Curso complementario avanzado',
     n:'Engorde porcino: del destete al peso de mercado',
     sub:'Se adquiere por separado. Al confirmarse el pago, el instructor le habilita el acceso y entra con la misma cuenta que ya tiene.',
-    usd:60, pesos:'RD$ 3,600',
+    usd:45, pesos:'RD$ 2,790',
     incluye:[
       '10 módulos: peso, alimento, conversión, costos y rentabilidad',
       '15 calculadoras de producción que funcionan de verdad',
@@ -23509,7 +23514,7 @@ var AGPAGO = {
     ico:'🍼', tag:'Curso complementario · maternidad',
     n:'Manejo de lechones: del nacimiento al destete',
     sub:'Se adquiere por separado. Al confirmarse el pago, el instructor le habilita el acceso y entra con la misma cuenta que ya tiene.',
-    usd:45, pesos:'RD$ 2,700',
+    usd:39, pesos:'RD$ 2,420',
     incluye:[
       '9 módulos: nacimiento, calostro, temperatura, camada, prácticas, pérdidas, destete e indicadores',
       '9 casos de maternidad y 3 calculadoras',
@@ -23522,7 +23527,7 @@ var AGPAGO = {
     ico:'📊', tag:'Curso complementario · gestión',
     n:'Gestión y rentabilidad de granjas porcinas',
     sub:'Se adquiere por separado. Al confirmarse el pago, el instructor le habilita el acceso y entra con la misma cuenta que ya tiene.',
-    usd:35, pesos:'RD$ 2,100',
+    usd:35, pesos:'RD$ 2,170',
     incluye:[
       '8 módulos: costos, alimento, costo por cerdo y por kg, precio y margen, equilibrio, flujo de caja e indicadores',
       '6 casos de gestión resueltos paso a paso y 4 calculadoras',
@@ -23535,7 +23540,7 @@ var AGPAGO = {
     ico:'🐔', tag:'Curso de avicultura · huevos',
     n:'Gallinas ponedoras: producción de huevos rentable',
     sub:'Se adquiere por separado. Al confirmarse el pago, el instructor le habilita el acceso y entra con la misma cuenta que ya tiene.',
-    usd:85, pesos:'RD$ 5,100',
+    usd:39, pesos:'RD$ 2,420',
     incluye:[
       '8 módulos: ciclo de la ponedora, planificación, alimento y agua, manejo diario, el huevo, sanidad y costo por huevo',
       '6 casos prácticos resueltos y 3 calculadoras',
@@ -23548,7 +23553,7 @@ var AGPAGO = {
     ico:'🐔', tag:'Curso de avicultura · carne',
     n:'Pollos de engorde: manejo y producción rentable',
     sub:'Se adquiere por separado. Al confirmarse el pago, el instructor le habilita el acceso y entra con la misma cuenta que ya tiene.',
-    usd:80, pesos:'RD$ 4,800',
+    usd:49, pesos:'RD$ 3,040',
     incluye:[
       '12 módulos: del pollito al negocio, galpón, primeros 7 días, alimento y agua, control del lote, bioseguridad, costos, lote rentable, proyecto, construcción del galpón, presupuesto y venta',
       '6 casos prácticos resueltos y 3 calculadoras',
@@ -23561,7 +23566,7 @@ var AGPAGO = {
     ico:'🐄', tag:'Curso de ganadería',
     n:'Ganadería bovina: manejo, alimentación y rentabilidad',
     sub:'Se adquiere por separado. Al confirmarse el pago, el instructor le habilita el acceso y entra con la misma cuenta que ya tiene.',
-    usd:99, pesos:'RD$ 5,940',
+    usd:69, pesos:'RD$ 4,280',
     incluye:[
       '16 módulos: sistemas, pastos, alimentación, bienestar, reproducción, sanidad, costos, razas y selección, parto y ternero, levante y engorde, ordeño, sequía, enfermedades, venta y proyecto final',
       '6 casos prácticos resueltos, 2 calculadoras y el calendario reproductivo',
@@ -23574,7 +23579,7 @@ var AGPAGO = {
     ico:'🐝', tag:'Curso de apicultura',
     n:'Apicultura: producción de miel y manejo de colmenas',
     sub:'Se adquiere por separado. Al confirmarse el pago, el instructor le habilita el acceso y entra con la misma cuenta que ya tiene.',
-    usd:89, pesos:'RD$ 5,340',
+    usd:39, pesos:'RD$ 2,420',
     incluye:[
       '8 módulos: abejas, apiario, colmena y equipo, revisión, reina y cría, sanidad y seguridad, cosecha y calidad, negocio',
       '6 casos prácticos resueltos, 2 calculadoras y el registro de revisiones',
@@ -23587,7 +23592,7 @@ var AGPAGO = {
     ico:'🐟', tag:'Curso de acuicultura',
     n:'Producción de tilapia: crianza, manejo y rentabilidad',
     sub:'Se adquiere por separado. Al confirmarse el pago, el instructor le habilita el acceso y entra con la misma cuenta que ya tiene.',
-    usd:84, pesos:'RD$ 5,040',
+    usd:45, pesos:'RD$ 2,790',
     incluye:[
       '8 módulos: el negocio, diseño de la unidad, alevines, calidad del agua, alimentación, salud y bioseguridad, cosecha y venta, costos',
       '6 casos prácticos resueltos, 3 calculadoras y el registro diario del agua',
@@ -23600,7 +23605,7 @@ var AGPAGO = {
     ico:'🐐', tag:'Curso de ganadería · caprinos y ovinos',
     n:'Crianza de cabras y ovejas: del inicio a la rentabilidad',
     sub:'Se adquiere por separado. Al confirmarse el pago, el instructor le habilita el acceso y entra con la misma cuenta que ya tiene.',
-    usd:79, pesos:'RD$ 4,740',
+    usd:45, pesos:'RD$ 2,790',
     incluye:[
       '8 módulos: el negocio, finca e instalaciones, compra de animales, alimentación y agua, reproducción y crías, sanidad y bienestar, engorde y venta, costos',
       '6 casos prácticos resueltos, 3 calculadoras, el calendario reproductivo',
@@ -23609,12 +23614,12 @@ var AGPAGO = {
       'Certificado de Aprovechamiento al aprobar los 8 módulos'
     ]
   },
-  /* precio fijado por el instructor el 2026-11-02: US$ 89 (RD$ 5,340) */
+  /* precio revisado en la auditoría del 2026-12-01: US$ 59 (RD$ 3,660) */
   guineas: {
     ico:'🪶', tag:'Curso de avicultura · guineas',
     n:'Crianza de guineas en República Dominicana: de cero a un negocio rentable',
     sub:'Se adquiere por separado. Al confirmarse el pago, el instructor le habilita el acceso y entra con la misma cuenta que ya tiene.',
-    usd:89, pesos:'RD$ 5,340',
+    usd:59, pesos:'RD$ 3,660',
     incluye:[
       '15 módulos y 106 lecciones: de la especie y sus reproductores a las instalaciones, guineítos, alimentación, sanidad, reproducción, incubación, huevos, registros, costos y ventas',
       '14 calculadoras y simuladores, el calendario de incubación y el simulador «Mi primera granja de guineas»',
@@ -23869,7 +23874,7 @@ if(typeof window.nxAbrirPago1 === 'function'){
     if(typeof AGPRECIOS === 'undefined') return;
     AGPRECIOS.engorde = AGPRECIOS.engorde || {};
     if(AGPRECIOS.engorde.usd == null){
-      AGPRECIOS.engorde.usd = 60;
+      AGPRECIOS.engorde.usd = 45;
       AGPRECIOS.engorde.nota = 'Se adquiere aparte';
       if(typeof agGuardarPrecios === 'function') agGuardarPrecios();
     }
@@ -35181,9 +35186,9 @@ function sbEsInstructor(){
    en el mismo sitio y con las mismas reglas que los demás para que
    el panel de administración los trate igual.
    ============================================================ */
-var SBPRECIO = { curso: 45, moneda: 'US$' };
+var SBPRECIO = { curso: 39, moneda: 'US$' };
 try{
-  var _sp = JSON.parse(localStorage.getItem('sb_precio') || 'null');
+  var _sp = ((typeof agCacheVigente !== 'function' || agCacheVigente()) ? JSON.parse(localStorage.getItem('sb_precio') || 'null') : null);
   if(_sp) SBPRECIO = Object.assign(SBPRECIO, _sp);
 }catch(e){}
 function sbGuardarPrecio(){ try{ localStorage.setItem('sb_precio', JSON.stringify(SBPRECIO)); }catch(e){} }
@@ -38145,10 +38150,10 @@ function egEsInstructor(){
    El precio NO se fija aquí: se configura desde el panel. Mientras
    no se haya puesto, la tarjeta dice «consultar» en vez de inventar
    una cifra. EGPRECIO.curso === null significa «sin definir». */
-var EGPRECIO = { curso: 60, moneda: 'US$' };
+var EGPRECIO = { curso: 45, moneda: 'US$' };
 (function egCargarPrecio(){
   try{
-    var p = JSON.parse(localStorage.getItem('eg_precio') || 'null');
+    var p = ((typeof agCacheVigente !== 'function' || agCacheVigente()) ? JSON.parse(localStorage.getItem('eg_precio') || 'null') : null);
     if(p && p.curso != null) EGPRECIO.curso = +p.curso;
     if(p && p.moneda) EGPRECIO.moneda = p.moneda;
   }catch(e){}
@@ -50493,10 +50498,10 @@ function lcEsInstructor(){
    El precio NO se fija aquí: se configura desde el panel. Mientras
    no se haya puesto, la tarjeta dice «consultar» en vez de inventar
    una cifra. LCPRECIO.curso === null significa «sin definir». */
-var LCPRECIO = { curso: 45, moneda: 'US$' };
+var LCPRECIO = { curso: 39, moneda: 'US$' };
 (function lcCargarPrecio(){
   try{
-    var p = JSON.parse(localStorage.getItem('lc_precio') || 'null');
+    var p = ((typeof agCacheVigente !== 'function' || agCacheVigente()) ? JSON.parse(localStorage.getItem('lc_precio') || 'null') : null);
     if(p && p.curso != null) LCPRECIO.curso = +p.curso;
     if(p && p.moneda) LCPRECIO.moneda = p.moneda;
   }catch(e){}
@@ -54526,7 +54531,7 @@ function grEsInstructor(){
 var GRPRECIO = { curso: 35, moneda: 'US$' };
 (function grCargarPrecio(){
   try{
-    var p = JSON.parse(localStorage.getItem('gr_precio') || 'null');
+    var p = ((typeof agCacheVigente !== 'function' || agCacheVigente()) ? JSON.parse(localStorage.getItem('gr_precio') || 'null') : null);
     if(p && p.curso != null) GRPRECIO.curso = +p.curso;
     if(p && p.moneda) GRPRECIO.moneda = p.moneda;
   }catch(e){}
@@ -58830,10 +58835,10 @@ function gpEsInstructor(){
    El precio NO se fija aquí: se configura desde el panel. Mientras
    no se haya puesto, la tarjeta dice «consultar» en vez de inventar
    una cifra. GPPRECIO.curso === null significa «sin definir». */
-var GPPRECIO = { curso: 85, moneda: 'US$' };
+var GPPRECIO = { curso: 39, moneda: 'US$' };
 (function gpCargarPrecio(){
   try{
-    var p = JSON.parse(localStorage.getItem('gp_precio') || 'null');
+    var p = ((typeof agCacheVigente !== 'function' || agCacheVigente()) ? JSON.parse(localStorage.getItem('gp_precio') || 'null') : null);
     if(p && p.curso != null) GPPRECIO.curso = +p.curso;
     if(p && p.moneda) GPPRECIO.moneda = p.moneda;
   }catch(e){}
@@ -63188,10 +63193,10 @@ function pbEsInstructor(){
    El precio NO se fija aquí: se configura desde el panel. Mientras
    no se haya puesto, la tarjeta dice «consultar» en vez de inventar
    una cifra. PBPRECIO.curso === null significa «sin definir». */
-var PBPRECIO = { curso: 80, moneda: 'US$' };
+var PBPRECIO = { curso: 49, moneda: 'US$' };
 (function pbCargarPrecio(){
   try{
-    var p = JSON.parse(localStorage.getItem('pb_precio') || 'null');
+    var p = ((typeof agCacheVigente !== 'function' || agCacheVigente()) ? JSON.parse(localStorage.getItem('pb_precio') || 'null') : null);
     if(p && p.curso != null) PBPRECIO.curso = +p.curso;
     if(p && p.moneda) PBPRECIO.moneda = p.moneda;
   }catch(e){}
@@ -68413,10 +68418,10 @@ function bvEsInstructor(){
    El precio NO se fija aquí: se configura desde el panel. Mientras
    no se haya puesto, la tarjeta dice «consultar» en vez de inventar
    una cifra. BVPRECIO.curso === null significa «sin definir». */
-var BVPRECIO = { curso: 99, moneda: 'US$' };
+var BVPRECIO = { curso: 69, moneda: 'US$' };
 (function bvCargarPrecio(){
   try{
-    var p = JSON.parse(localStorage.getItem('bv_precio') || 'null');
+    var p = ((typeof agCacheVigente !== 'function' || agCacheVigente()) ? JSON.parse(localStorage.getItem('bv_precio') || 'null') : null);
     if(p && p.curso != null) BVPRECIO.curso = +p.curso;
     if(p && p.moneda) BVPRECIO.moneda = p.moneda;
   }catch(e){}
@@ -72689,10 +72694,10 @@ function apEsInstructor(){
    El precio NO se fija aquí: se configura desde el panel. Mientras
    no se haya puesto, la tarjeta dice «consultar» en vez de inventar
    una cifra. APPRECIO.curso === null significa «sin definir». */
-var APPRECIO = { curso: 89, moneda: 'US$' };
+var APPRECIO = { curso: 39, moneda: 'US$' };
 (function apCargarPrecio(){
   try{
-    var p = JSON.parse(localStorage.getItem('ap_precio') || 'null');
+    var p = ((typeof agCacheVigente !== 'function' || agCacheVigente()) ? JSON.parse(localStorage.getItem('ap_precio') || 'null') : null);
     if(p && p.curso != null) APPRECIO.curso = +p.curso;
     if(p && p.moneda) APPRECIO.moneda = p.moneda;
   }catch(e){}
@@ -77105,10 +77110,10 @@ function tlEsInstructor(){
    El precio NO se fija aquí: se configura desde el panel. Mientras
    no se haya puesto, la tarjeta dice «consultar» en vez de inventar
    una cifra. TLPRECIO.curso === null significa «sin definir». */
-var TLPRECIO = { curso: 84, moneda: 'US$' };
+var TLPRECIO = { curso: 45, moneda: 'US$' };
 (function tlCargarPrecio(){
   try{
-    var p = JSON.parse(localStorage.getItem('tl_precio') || 'null');
+    var p = ((typeof agCacheVigente !== 'function' || agCacheVigente()) ? JSON.parse(localStorage.getItem('tl_precio') || 'null') : null);
     if(p && p.curso != null) TLPRECIO.curso = +p.curso;
     if(p && p.moneda) TLPRECIO.moneda = p.moneda;
   }catch(e){}
@@ -82040,10 +82045,10 @@ function cbEsInstructor(){
    El precio NO se fija aquí: se configura desde el panel. Mientras
    no se haya puesto, la tarjeta dice «consultar» en vez de inventar
    una cifra. CBPRECIO.curso === null significa «sin definir». */
-var CBPRECIO = { curso: 79, moneda: 'US$' };
+var CBPRECIO = { curso: 45, moneda: 'US$' };
 (function cbCargarPrecio(){
   try{
-    var p = JSON.parse(localStorage.getItem('cb_precio') || 'null');
+    var p = ((typeof agCacheVigente !== 'function' || agCacheVigente()) ? JSON.parse(localStorage.getItem('cb_precio') || 'null') : null);
     if(p && p.curso != null) CBPRECIO.curso = +p.curso;
     if(p && p.moneda) CBPRECIO.moneda = p.moneda;
   }catch(e){}
@@ -86897,10 +86902,10 @@ function gnEsInstructor(){
    El precio NO se fija aquí: se configura desde el panel. Mientras
    no se haya puesto, la tarjeta dice «consultar» en vez de inventar
    una cifra. GNPRECIO.curso === null significa «sin definir». */
-var GNPRECIO = { curso: 89, moneda: 'US$' };
+var GNPRECIO = { curso: 59, moneda: 'US$' };
 (function gnCargarPrecio(){
   try{
-    var p = JSON.parse(localStorage.getItem('gn_precio') || 'null');
+    var p = ((typeof agCacheVigente !== 'function' || agCacheVigente()) ? JSON.parse(localStorage.getItem('gn_precio') || 'null') : null);
     if(p && p.curso != null) GNPRECIO.curso = +p.curso;
     if(p && p.moneda) GNPRECIO.moneda = p.moneda;
   }catch(e){}
@@ -115859,7 +115864,7 @@ boton(); setInterval(boton, 2000);
    DÓNDE VIVE LA TASA: settings.tasa_usd (columna propia, SQL en
    supabase/tasa-dolar.sql). No va en settings.nx_cfg porque
    nxSubirCfg reescribe ese objeto entero y la borraría. Mientras
-   la columna no exista, la tasa es 60, la que usaba la plataforma.
+   la columna no exista, la tasa es 62 (referencia del Banco Central, octubre de 2026).
 
    CÓMO SE APLICA, SIN TOCAR LOS ~25 SITIOS QUE DIBUJAN PRECIOS:
    · los datos: AGPAGO[curso].pesos y NXPAGO.pesos se recalculan;
@@ -115871,7 +115876,7 @@ boton(); setInterval(boton, 2000);
      guardan los precios; allí se añade la casilla de la tasa.
    ============================================================ */
 (function(){
-var AATASA = window.AATASA = 60;
+var AATASA = window.AATASA = 62;
 try{ var t0 = +localStorage.getItem('aa_tasa'); if(t0 > 0) AATASA = window.AATASA = t0; }catch(e){}
 
 function rd(usd){ return Math.round(+usd * window.AATASA / 10) * 10; }
