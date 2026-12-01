@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- AgroAcademy RD 2.0 · build 2026-12-01b · Precios revisados por profundidad (US$ 39 a 79, tasa RD$ 62), caché de precios con versión, artes y /cursos/ al día · build 2026-12-01a · Auditoría 360: nombre del alumno escapado en los certificados del panel, exámenes de Sanidad, Engorde y Lechones con opciones rotadas, ventana de pago con los módulos reales, supabase-js 2.120.0 fijo y \b en ai-hv · build 2026-11-18a · Bovinos: de 8 a 16 módulos (razas y selección, parto y ternero, levante y engorde, ordeño, sequía, enfermedades, venta, proyecto final), 24 videos propios, 8 archivos de Excel, 8 calculadoras y fotos con crédito · Reproducción 14 módulos · Formulación 20 módulos -->
+<!-- AgroAcademy RD 2.0 · build 2026-12-01c · Exámenes: 209 distractores reescritos para que la opción más larga no delate la correcta; PPA: a quién avisar (DIGEGA); sin recuadro de opiniones vacío; borrado definitivo con confirmación escrita · build 2026-12-01b · Precios revisados por profundidad (US$ 39 a 79, tasa RD$ 62), caché de precios con versión, artes y /cursos/ al día · build 2026-12-01a · Auditoría 360: nombre del alumno escapado en los certificados del panel, exámenes de Sanidad, Engorde y Lechones con opciones rotadas, ventana de pago con los módulos reales, supabase-js 2.120.0 fijo y \b en ai-hv · build 2026-11-18a · Bovinos: de 8 a 16 módulos (razas y selección, parto y ternero, levante y engorde, ordeño, sequía, enfermedades, venta, proyecto final), 24 videos propios, 8 archivos de Excel, 8 calculadoras y fotos con crédito · Reproducción 14 módulos · Formulación 20 módulos -->
 <html lang="es">
 <head>
 <meta charset="utf-8">
@@ -4485,7 +4485,7 @@ function deleteStudent(id){const s=getStudent(id);if(!s)return;
 function restoreStudent(id){const s=getStudent(id);if(!s)return;
   s.status='activo';saveStudents();renderStudentsTable();toast('Estudiante restaurado como activo','↩️');}
 function purgeStudent(id){const s=getStudent(id);if(!s)return;
-  askConfirm('¿Eliminar DEFINITIVAMENTE a '+s.name+'? Se borran su perfil y todo su progreso. Esta acción no se puede deshacer.',function(){
+  askConfirm('¿Eliminar DEFINITIVAMENTE a '+s.name+'? Se borran su perfil y todo su progreso. Esta acción no se puede deshacer.',function(){var _ok=window.prompt('Para borrar para siempre a '+s.name+', escriba ELIMINAR en mayúsculas:','');if(_ok!=='ELIMINAR'){toast('No se borró nada','ℹ️');return;}
     STUDENTS=STUDENTS.filter(x=>x.id!==id);saveStudents();
     Object.keys(localStorage).filter(k=>k.indexOf('porci::'+id+'::')===0).forEach(k=>localStorage.removeItem(k));
     renderStudentsTable();toast('Estudiante eliminado definitivamente','🗑');},'Eliminar definitivamente');}
@@ -5096,7 +5096,7 @@ router();
   restoreStudent=function(id){const s=getStudent(id);if(!s)return;
     sb.from('profiles').update({status:'activo'}).eq('id',id).then(({error})=>{if(error){toast('No se pudo restaurar: '+error.message,'⛔');return;}s.status='activo';renderStudentsTable();toast('Estudiante restaurado como activo','↩️');});};
   purgeStudent=function(id){const s=getStudent(id);if(!s)return;
-    askConfirm('¿Eliminar DEFINITIVAMENTE a '+s.name+'? Se borran su perfil y su progreso de la nube. Esta acción no se puede deshacer.',function(){
+    askConfirm('¿Eliminar DEFINITIVAMENTE a '+s.name+'? Se borran su perfil y su progreso de la nube. Esta acción no se puede deshacer.',function(){var _ok=window.prompt('Para borrar para siempre a '+s.name+', escriba ELIMINAR en mayúsculas:','');if(_ok!=='ELIMINAR'){toast('No se borró nada','ℹ️');return;}
       sb.from('profiles').delete().eq('id',id).then(({error})=>{if(error){toast('No se pudo eliminar: '+error.message,'⛔');return;}STUDENTS=STUDENTS.filter(x=>x.id!==id);renderStudentsTable();toast('Estudiante eliminado definitivamente','🗑');});},'Eliminar definitivamente');};
   saveSectionForm=function(){const id=document.getElementById('fs_id').value;const name=(document.getElementById('fs_name').value||'').trim();if(!name){toast('Escribe un nombre','✍️');return;}
     const notes=document.getElementById('fs_notes').value.trim();
@@ -36239,7 +36239,13 @@ function sbSecProtocolo(){
    Deliberadamente vacío: no se inventan teléfonos ni instituciones.
    El instructor lo rellena desde el panel con lo que esté vigente.
    ------------------------------------------------------------ */
-var SBOFICIAL = {texto:'', quien:'', como:''};
+/* Lo esencial que no cambia (auditoría 2026-12-01): a quién y cómo avisar.
+   Sin teléfonos, porque cambian: se piden en la oficina de su provincia. */
+var SBOFICIAL = {
+  quien:'Su veterinario y la Dirección General de Ganadería (DIGEGA) del Ministerio de Agricultura, por la oficina más cercana a su granja.',
+  como:'El mismo día, por teléfono o en persona, sin mover animales, carne ni equipos. Diga cuántos animales están enfermos o murieron, desde cuándo y qué señales vio.',
+  texto:'Pida en esa oficina el teléfono vigente para avisos de enfermedades y anótelo en su plan de bioseguridad.'
+};
 try{
   var _so = JSON.parse(localStorage.getItem('sb_oficial') || 'null');
   if(_so) SBOFICIAL = Object.assign(SBOFICIAL, _so);
@@ -115359,8 +115365,8 @@ async function portada(){
     sec.innerHTML = '<h3>Lo que dicen nuestros estudiantes</h3><p>Opiniones reales de productores que tomaron los cursos, revisadas antes de publicarse.</p>' +
       '<div class="ts-grid">' + L.map(function(x){ return itemHTML(x, true); }).join('') + '</div>';
   } else {
-    sec.innerHTML = '<div class="ts-vacio"><div class="e">🌱</div><h4>Pronto, las experiencias de nuestros estudiantes</h4>' +
-      '<p>Aquí se publicarán opiniones reales de productores dominicanos que toman los cursos de AgroAcademy RD.</p></div>';
+    /* sin opiniones aprobadas no se anuncia el vacío: el recuadro no se muestra (auditoría 2026-12-01) */
+    sec.remove();
   }
 }
 portada();
@@ -116845,7 +116851,266 @@ new MutationObserver(function(){
 setTimeout(function(){ revisa(document.body); }, 800);
 })();
 
+
+/* ---------- pv-distractores.js ---------- */
+/* ============================================================
+   EXÁMENES QUE NO SE APRUEBAN ADIVINANDO POR EL LARGO (2026-12-01)
+   ------------------------------------------------------------
+   Auditoría 360: en 13 de 14 bancos la respuesta correcta era la
+   opción más larga en el 58 al 94 % de las preguntas; marcando
+   siempre la más larga se aprobaban módulos enteros (los 14 de
+   Reproducción). Aquí se cambia UNA opción incorrecta por un error
+   que de verdad se comete en la granja, más largo que la correcta,
+   en 209 preguntas. Ningún módulo queda con más del 60 % de
+   correctas como opción más larga (para aprobar hace falta 70 %).
+   · No cambia enunciados, respuestas correctas, explicaciones ni la
+     nota mínima. No toca avances guardados (el avance guarda nota e
+     intentos, no las opciones).
+   · Busca cada pregunta por banco, módulo y texto completo, y solo
+     reemplaza si la opción vieja está tal cual y no es la correcta.
+   · Va al final, después de todas las capas que escriben los bancos
+     y de sus reordenamientos.
+   · window.AGDISTRACTORES.faltan debe quedar vacío.
+   ============================================================ */
+(function(){
+var CAMBIOS = [
+  ["RPQUIZ", "1", "¿Por qué no se insemina en el instante exacto en que se detecta el celo?", "Porque el catéter se coloca mejor más tarde", "Porque al principio del celo el semen todavía no puede entrar al útero de la marrana"],
+  ["RPQUIZ", "2", "La ficha de cubrición se organiza…", "Una fila por marrana", "Una sola fila por marrana, que se actualiza en cada parto"],
+  ["RPQUIZ", "2", "Sin fecha de servicio registrada, usted NO puede saber…", "El peso de la marrana", "Cuánto alimento debe darle a la marrana durante la lactancia"],
+  ["RPQUIZ", "2", "Registrar solo los servicios que salieron bien es…", "Buena práctica para no desanimarse", "Una buena práctica, porque así la libreta queda más limpia y fácil de leer"],
+  ["RPQUIZ", "2", "¿Cuándo se calcula la fecha probable de parto?", "Cuando la marrana se ve gorda", "Cuando la barriga ya se nota, porque antes no hay forma de saberlo con certeza"],
+  ["RPQUIZ", "3", "El signo que autoriza a servir es…", "La vulva hinchada", "La vulva hinchada y bien roja, aunque la marrana no se quede quieta"],
+  ["RPQUIZ", "3", "Si las marranas que SÍ se detectan quedan gestantes con normalidad, pero muchas «no aparecen»…", "El hato tiene un problema sanitario", "El hato tiene un problema sanitario y hay que cambiar todo el pie de cría"],
+  ["RPQUIZ", "3", "No revisar a las marranas ya servidas provoca…", "Ahorro de trabajo sin consecuencia", "Un ahorro de trabajo sin consecuencias, porque la que repite se nota sola"],
+  ["RPQUIZ", "3", "Una sola revisión al día produce…", "Ahorro de tiempo sin costo", "Un ahorro de tiempo sin costo, porque el celo dura varios días seguidos"],
+  ["RPQUIZ", "4", "Usted revisa una sola vez al día y encuentra una marrana en celo. Debería considerarla…", "Con problema hormonal", "Recién entrando en celo, porque usted la vio por primera vez"],
+  ["RPQUIZ", "4", "¿Desde cuándo se cuenta el momento del servicio?", "Desde que usted detectó el celo", "Desde que usted detectó el celo, que es lo único que se puede anotar"],
+  ["RPQUIZ", "4", "Si varias marranas «desaparecen» del celo entre una revisión y otra, el problema es…", "Del alimento", "Del alimento, que les corta el celo de un día para otro"],
+  ["RPQUIZ", "4", "Un celo dudoso, donde se planta a medias, se resuelve…", "Esperando al próximo ciclo", "Esperando al próximo ciclo sin anotarlo, porque un celo dudoso no cuenta"],
+  ["RPQUIZ", "5", "Si el reflujo aparece siempre con la misma persona, lo que hay que hacer es…", "Cambiar de proveedor de semen", "Cambiar de proveedor de semen y probar otra marca de catéter"],
+  ["RPQUIZ", "5", "Las dosis se deben sacar del conservador…", "Todas al empezar la jornada", "Todas al empezar la jornada, para que tomen temperatura ambiente"],
+  ["RPQUIZ", "5", "El número de espermatozoides por dosis…", "Es siempre el mismo en todo el mundo", "Es siempre el mismo en todo el mundo, porque lo fija una norma internacional"],
+  ["RPQUIZ", "5", "Mover o estresar a la marrana inmediatamente después de inseminar…", "Ayuda a que suba la dosis", "Ayuda a que la dosis suba más rápido hasta el útero y mejora la preñez"],
+  ["RPQUIZ", "6", "Este módulo habla sobre todo de…", "Cómo seleccionar", "Cómo seleccionar a las marranas de reemplazo"],
+  ["RPQUIZ", "6", "Qué medidas concretas contra el calor convienen a su instalación…", "Son iguales para toda granja", "Son iguales para toda granja: basta con un ventilador por cada corral de gestación"],
+  ["RPQUIZ", "7", "Un diagnóstico que no se registra…", "Es mejor que registrarlo mal", "Sirve igual, porque el encargado se acuerda de cuáles salieron positivas"],
+  ["RPQUIZ", "7", "Descubrir a los 21 días que una marrana no quedó, en vez de descubrirlo al final…", "Solo importa en granjas grandes", "Solo importa en granjas grandes; en una de pocas marranas da lo mismo"],
+  ["RPQUIZ", "8", "Una marrana repite en la fecha esperada del siguiente ciclo. Lo más probable es…", "Pérdida embrionaria", "Que quedó preñada y perdió la camada muy tarde en la gestación"],
+  ["RPQUIZ", "8", "Una marrana repite bastante más tarde de lo esperado. Eso sugiere…", "Que no hubo fecundación", "Que no hubo fecundación y el celo simplemente se atrasó unos días"],
+  ["RPQUIZ", "8", "Si las que SÍ se detectan quedan gestantes pero muchas «no aparecen»…", "El semen está malo", "El semen está malo y hay que cambiar de proveedor cuanto antes"],
+  ["RPQUIZ", "8", "Si el reflujo aparece siempre con la misma persona…", "Es casualidad", "Es casualidad, porque el reflujo depende solo de la marrana"],
+  ["RPQUIZ", "9", "La causa más frecuente de un intervalo largo es…", "El tamaño del corral", "El tamaño del corral de gestación, que no la deja moverse"],
+  ["RPQUIZ", "9", "Después del destete, los días siguientes son clave para…", "Descansar a la marrana", "Dejar descansar a la marrana con poca comida para que se seque la ubre"],
+  ["RPQUIZ", "9", "Si usted revisa celos cada dos días después del destete, su medición…", "Es mejor que diaria", "Es tan buena como la diaria, porque el celo dura varios días"],
+  ["RPQUIZ", "9", "El contacto con verraco después del destete…", "Solo sirve en primerizas", "Solo sirve en primerizas; en las marranas adultas no cambia nada"],
+  ["RPQUIZ", "10", "Los momificados indican pérdidas ocurridas…", "Antes del servicio", "Durante el parto, por falta de ayuda a tiempo"],
+  ["RPQUIZ", "10", "El manejo del lechón recién nacido se desarrolla en…", "El de Formulación", "El curso de Formulación, en el módulo de alimentación del lechón"],
+  ["RPQUIZ", "10", "Los indicadores conviene compararlos…", "Con revistas internacionales", "Con las metas de las granjas más grandes del mundo que salen en las revistas"],
+  ["RPQUIZ", "11", "Una candidata tiene cinco tetas buenas de un lado y siete del otro. Usted…", "Espera a ver si le sale otra", "La deja, porque doce tetas en total son suficientes para criar"],
+  ["RPQUIZ", "11", "Según los manuales, un verraco joven no debería usarse antes de…", "Que pese lo mismo que la marrana más grande", "Los cuatro meses, cuando ya monta solo y muestra interés por las marranas"],
+  ["RPQUIZ", "12", "En la maternidad, en clima caliente, ¿quién necesita qué?", "La marrana calor y el lechón fresco", "Los dos necesitan calor, porque acaban de pasar por el parto"],
+  ["RPQUIZ", "12", "Al apretar suave un pezón de la marrana sale leche. Eso indica que…", "Ya parió y nadie lo vio", "Faltan todavía dos o tres semanas para el parto"],
+  ["RPQUIZ", "12", "Al día siguiente del parto la marrana no se para, no come y tiene la ubre dura y caliente. Usted…", "Desteta la camada", "Espera dos o tres días a ver si se le pasa sola"],
+  ["RPQUIZ", "12", "La marrana lleva casi una hora pujando fuerte sin que salga un lechón. Usted…", "Mete la mano sin guantes para ver", "Espera tranquilo otras tres o cuatro horas, porque cada marrana tiene su ritmo"],
+  ["RPQUIZ", "13", "Una marrana lactando deja comida dos veces seguidas. Lo primero que revisa es…", "El color de los lechones", "La marca del alimento, para cambiarla por otra más rica de sabor"],
+  ["RPQUIZ", "13", "En los meses de calor, para que la marrana lactando coma más, conviene…", "Quitarle el agua para que le dé hambre", "Darle una sola comida grande al mediodía, cuando la marrana está despierta"],
+  ["RPQUIZ", "13", "Usted desteta un miércoles. ¿Cuándo empieza a revisar celo?", "Cuando vea la vulva roja", "A partir del lunes siguiente, una vez al día, para que la marrana descanse"],
+  ["RPQUIZ", "13", "Para saber si el bebedero de la paridera alcanza, usted…", "Espera a que la marrana se queje", "Se fija en que salga agua al apretar el chupón con el dedo, y con eso basta"],
+  ["RPQUIZ", "14", "Su tasa de parto fue 72 % este semestre. Para saber si eso es bueno o malo para su granja, la compara con…", "La de una revista de otro país", "La meta de las granjas de punta que publican las revistas de otros países"],
+  ["RPQUIZ", "14", "«Voy a anotar todo» como plan de registros es…", "Lo que pide la guía", "Suficiente, porque lo importante es la intención de llevar la libreta al día"],
+  ["RPQUIZ", "14", "Tres meses después de empezar, lo primero que hace con el plan es…", "Hacer uno nuevo desde cero", "Hacer un plan nuevo desde cero, porque los planes viejos ya no sirven"],
+  ["RPQUIZ", "14", "Su plan termina con una frase. ¿Cuál es la correcta?", "«Con este plan voy a destetar 28 lechones por marrana»", "«Con este plan voy a destetar 28 lechones por marrana al año, garantizado desde el primer mes»"],
+  ["RPQUIZ", "11", "¿Para qué se pone a las cerdas jóvenes en contacto diario con un verraco adulto?", "Para que se acostumbren a pelear", "Para que suban de peso más rápido, porque el olor del verraco les abre el apetito"],
+  ["NXQUIZ", "1", "La proteína cruda de una etiqueta se obtiene:", "Midiendo aminoácidos uno por uno", "Sumando la proteína de cada ingrediente según lo que diga cada saco del proveedor"],
+  ["NXQUIZ", "2", "La humedad máxima recomendable para almacenar maíz es:", "Alrededor de 20 %", "Alrededor de 20 %, porque más seco el grano se quiebra"],
+  ["NXQUIZ", "5", "Para las dos primeras semanas tras el destete, en una granja pequeña suele convenir:", "Dar la misma dieta de engorde", "Dar la misma dieta de engorde, pero mojada para que el lechón la acepte mejor"],
+  ["NXQUIZ", "7", "El tiempo de mezclado en seco recomendado es de:", "30 segundos", "Una hora completa, para estar seguros de que todo quedó mezclado"],
+  ["NXQUIZ", "7", "¿Para qué se hace una premezcla previa con un poco de maíz?", "Para acortar el tiempo de mezclado", "Para acortar el tiempo de mezclado y gastar menos electricidad en cada batch"],
+  ["NXQUIZ", "8", "Si compró maíz a tres precios distintos, el costo se calcula:", "Con el precio de la última compra", "Con el precio más bajo de los tres, porque es el que consiguió negociando"],
+  ["NXQUIZ", "9", "Antes de fabricar una fórmula con un ingrediente nuevo…", "Se cambia kilo por kilo por el ingrediente anterior", "Se cambia kilo por kilo por el ingrediente anterior, sin tocar el resto de la fórmula"],
+  ["NXQUIZ", "9", "Al cambiar 10 kg de maíz por 10 kg de afrecho en una dieta de aves…", "Sube la energía", "Sube la energía, porque el afrecho tiene más fibra"],
+  ["NXQUIZ", "10", "La conversión real se calcula con…", "El alimento de la etiqueta", "Los kilos de alimento que dice la etiqueta de cada saco comprado"],
+  ["NXQUIZ", "13", "Si cambia 10 kg de maíz por 10 kg de afrecho en 100 kg, la energía…", "Sube unas 200 kcal/kg", "Sube unas 200 kcal/kg por la fibra del afrecho"],
+  ["NXQUIZ", "13", "¿Cuál es el riesgo de usar mucha pulidura de arroz en clima caliente?", "Que tenga demasiado calcio", "Que tenga demasiado calcio y les debilite el hueso a los pollos"],
+  ["NXQUIZ", "16", "¿Por qué se anotan los pesos sueltos y no solo el promedio?", "Porque el promedio no sirve", "Porque el promedio no sirve para calcular la conversión del lote"],
+  ["NXQUIZ", "17", "¿Qué advierte la guía para después de las 12 semanas?", "Que adelante el primer huevo", "Que se le adelante la luz para que ponga el primer huevo cuanto antes"],
+  ["NXQUIZ", "19", "En postura, ¿cómo da la guía los nutrientes?", "En porcentaje fijo", "En porcentaje fijo de la dieta, igual para todas las edades"],
+  ["NXQUIZ", "20", "¿Cómo se calcula el alimento por docena?", "Kilos de alimento ÷ número de gallinas", "Kilos de alimento ÷ número de gallinas que hay en el galpón"],
+  ["NXQUIZ", "1_completo", "La treonina debe ubicarse aproximadamente en:", "100 % de la lisina", "100 % de la lisina, igual que la metionina"],
+  ["NXQUIZ", "2_completo", "La humedad máxima recomendable para almacenar maíz es:", "Alrededor de 20 %", "Alrededor de 20 %, porque más seco el grano se quiebra"],
+  ["NXQUIZ", "2_completo", "En las cerdas, la zearalenona del maíz mal almacenado provoca:", "Aumento del consumo", "Aumento del consumo y engorde rápido, porque el maíz húmedo sabe mejor"],
+  ["NXQUIZ", "5_completo", "Para las dos primeras semanas tras el destete, en una granja pequeña suele convenir:", "Dar la misma dieta de engorde", "Dar la misma dieta de engorde, pero mojada para que el lechón la acepte mejor"],
+  ["NXQUIZ", "6_completo", "Dar dieta de crecimiento a un cerdo de 120 kg significa:", "Hacerlo crecer más rápido", "Hacerlo crecer más rápido hasta el sacrificio, sin gastar un peso de más"],
+  ["NXQUIZ", "7_completo", "Una criba de molienda demasiado fina se asocia a:", "Mejor conversión sin riesgo", "Mejor conversión sin ningún riesgo, porque el cerdo digiere más"],
+  ["NXQUIZ", "7_completo", "El tiempo de mezclado en seco recomendado es de:", "30 segundos", "Una hora completa, para estar seguros de que todo quedó mezclado"],
+  ["NXQUIZ", "8_completo", "Si compró maíz a tres precios distintos, el costo se calcula:", "Con el precio de la última compra", "Con el precio más bajo de los tres, porque es el que consiguió negociando"],
+  ["NXQUIZ", "8_completo", "El alimento representa aproximadamente qué parte del costo de producir un cerdo:", "20 %", "Cerca del 20 %, después de la mano de obra"],
+  ["NXQUIZ", "9_completo", "El afrecho de trigo abarata la fórmula pero:", "Aporta exceso de lisina", "Aporta tanta lisina que obliga a quitar toda la soya de la fórmula"],
+  ["NXQUIZ", "9_completo", "Al sustituir un ingrediente hay que evaluar simultáneamente:", "Solo la proteína", "Solo la proteína y el precio, porque lo demás se compensa solo"],
+  ["NXQUIZ", "10_completo", "La conversión alimenticia se calcula como:", "Peso final dividido entre peso inicial", "Kilos de peso ganado divididos entre los kilos de alimento que se consumieron"],
+  ["NXQUIZ", "6", "La proporción del alimento total que consume la fase de crecimiento y engorde es cercana a:", "30 %", "Cerca del 30 %, porque la cerda consume la mayor parte"],
+  ["NXQUIZ", "6_completo", "La proporción del alimento total que consume la fase de crecimiento y engorde es cercana a:", "30 %", "Cerca del 30 %, porque la cerda consume la mayor parte"],
+  ["NXQUIZ", "8", "El alimento representa aproximadamente qué parte del costo de producir un cerdo:", "20 %", "Cerca del 20 %, después de la mano de obra"],
+  ["NXQUIZ", "12", "¿Por qué la dieta de inicio es la más concentrada del ciclo?", "Porque el pollito come mucho", "Porque el pollito come muchísimo en sus primeros días y hay que llenarlo rápido"],
+  ["SBQUIZ", "1", "En la ronda diaria, ¿por dónde se empieza?", "Da igual, lo importante es mirar todo", "Por la enfermería, para atender primero a los animales enfermos antes que a los sanos"],
+  ["SBQUIZ", "5", "El overol de trabajo…", "Se puede usar también en la enfermería", "Se puede usar también en la enfermería si se lava al final del día"],
+  ["SBQUIZ", "5", "Un animal que retrocede a un área anterior del ciclo es…", "Bueno para que se recupere", "Bueno para que se recupere junto a los animales más jóvenes y sanos"],
+  ["SBQUIZ", "6", "¿Cuál es el paso que más carga elimina?", "La aplicación del desinfectante", "La aplicación del desinfectante, porque es el que mata los microbios"],
+  ["SBQUIZ", "7", "Antes de incorporar al grupo, lo indicado es…", "Soltarlo directamente con las reproductoras", "Soltarlo directamente con las reproductoras para que se acostumbre rápido al grupo"],
+  ["SBQUIZ", "8", "Ante sospecha de una enfermedad de notificación obligatoria, el destino de los cadáveres…", "Es siempre el enterramiento", "Es siempre el enterramiento en la misma finca, lo antes posible y sin avisar"],
+  ["SBQUIZ", "9", "¿Cuál de estas planillas detecta un brote más rápido?", "Registro de visitantes", "Registro de visitantes, porque dice quién trajo la enfermedad"],
+  ["SBQUIZ", "9", "El checklist de bioseguridad sirve si…", "Se responde con lo que debería hacerse", "Se responde con lo que debería hacerse, para que la granja salga bien evaluada"],
+  ["SBQUIZ", "10", "Si hay contradicción entre este curso y una instrucción oficial vigente…", "Se consulta a otro productor", "Manda este curso, porque está escrito para la realidad de su granja"],
+  ["SBQUIZ", "10", "¿Dónde debe estar el protocolo escrito?", "En la carpeta del plan, en la casa", "Guardado en la carpeta del plan, en la casa, para que no se ensucie ni se moje"],
+  ["SBQUIZ", "3", "¿Cuál es la vía de entrada más subestimada en granjas pequeñas?", "El alimento comercial", "El alimento comercial, que siempre viene contaminado de la fábrica"],
+  ["SBQUIZ", "6", "Desinfectar sobre materia orgánica…", "Solo falla con productos baratos", "Funciona igual si se echa el doble de producto y se deja actuar más tiempo"],
+  ["EGQUIZ", "1", "¿Cuál de estos es el indicador que más manda en el bolsillo del engordador?", "El número de corrales", "El número de corrales que tiene ocupados al mismo tiempo"],
+  ["EGQUIZ", "2", "Al revisar los bebederos, ¿qué es lo correcto?", "Probar uno y asumir que los demás están igual", "Probar uno y asumir que los demás están igual, porque comparten la misma tubería"],
+  ["EGQUIZ", "5", "Un lote de 50 cerdos baja su consumo de 1.9 a 1.5 kg por día durante 7 días, con una conversión de 3.1. ¿Cuántos kilos de cerdo se dejaron de producir?", "Ninguno", "Ninguno, porque el cerdo recupera ese peso en la semana siguiente"],
+  ["EGQUIZ", "5", "¿Cómo se mide el caudal de un bebedero?", "Preguntando al encargado", "Mirando si el chupón suelta agua cuando el cerdo lo muerde"],
+  ["EGQUIZ", "8", "En un corral hay cerdos de 42 kg junto a otros de 72 kg, y solo 6 espacios de comedero para 36 animales. ¿Cuál es la causa más probable de la desigualdad?", "El agua es buena", "La genética de los cerdos más chiquitos, que nunca van a alcanzar a los grandes"],
+  ["EGQUIZ", "9", "¿Cuál de los dos costos por kilo se compara con el precio que le ofrece el matadero?", "El costo por kilo producido", "El costo por kilo producido, porque incluye todo lo que el cerdo ganó en la granja"],
+  ["EGQUIZ", "4", "Su lote consumió 60 sacos de 40 kg. Son 40 cerdos y llevan 50 días. ¿Cuánto comió cada cerdo por día?", "2.4 kg", "60 kg por cerdo"],
+  ["EGQUIZ", "9", "¿Cuál de estos costos es el que más se olvida y hace que un lote parezca rentable sin serlo?", "El transporte", "El transporte del alimento desde el almacén hasta la granja"],
+  ["LCQUIZ", "1", "Durante un parto, la cerda lleva mucho más tiempo de lo habitual haciendo fuerza sin que salga ningún lechón. ¿Qué corresponde?", "Intervenir metiendo la mano sin guante para ayudar", "Esperar varias horas más sin tocar a la cerda, porque cada parto lleva su propio tiempo"],
+  ["LCQUIZ", "1", "Un lechón acaba de nacer cubierto de membranas y no se mueve, aunque se le nota algo de respiración. ¿Qué hace primero?", "Lo deja quieto para que descanse", "Lo deja quieto junto a la cerda para que ella lo limpie y lo despierte sola"],
+  ["LCQUIZ", "2", "¿Cuándo tiene que tomar calostro el lechón para que le sirva más?", "Cuando empiece a comer sólido", "Cuando empiece a comer sólido, para que lo digiera mejor"],
+  ["LCQUIZ", "2", "Una camada tiene varios lechones pequeños y uno de ellos permanece separado de la cerda, quieto. ¿Cuál debería ser una de las primeras prioridades del encargado?", "Moverlo enseguida a otra cerda", "Dejarlo tranquilo, porque los lechones pequeños prefieren estar apartados del resto"],
+  ["LCQUIZ", "2", "¿Cuál de estas señales indica que un lechón NO está tomando suficiente calostro?", "Está pegado a una teta tragando", "Está pegado a una teta tragando y después se duerme lleno junto a sus hermanos"],
+  ["LCQUIZ", "5", "¿Cuál es una medida de seguridad para el operador al manejar lechones?", "Hacerlo con prisa para terminar antes", "Hacerlo con prisa y con la cerda suelta, para que no se estrese al ver a sus lechones"],
+  ["LCQUIZ", "5", "¿Qué es lo correcto después de cualquier procedimiento al lechón?", "Dejarlo aparte un rato para que se calme", "Dejarlo aparte en un cajón sin calor un buen rato, para que se calme antes de volver con la madre"],
+  ["LCQUIZ", "6", "¿Qué dato es imprescindible anotar de cada lechón muerto?", "Solo el número total al mes", "Solo el número total al final del mes, para el resumen"],
+  ["LCQUIZ", "6", "Una granja tiene 12 nacidos vivos por camada; 2 mueren en las primeras 48 h y 1 antes del destete. ¿Dónde investigar primero?", "En la genética del verraco", "En la genética del verraco y en el alimento de engorde, que es donde más se gasta en la granja"],
+  ["LCQUIZ", "7", "¿Cuál de estas señales indica que un lechón SÍ está listo para el destete?", "Mucho más pequeño que sus hermanos", "Cumplió la edad del calendario, aunque todavía no come sólido ni bebe solo"],
+  ["LCQUIZ", "7", "¿Cuándo conviene empezar a ofrecer alimento sólido a los lechones en lactancia?", "Desde el primer día de vida", "Solo después del destete, para que no deje de mamar antes de tiempo"],
+  ["LCQUIZ", "7", "¿Por qué es importante que el lechón tenga agua a su alcance durante la lactancia?", "Porque la leche no le da líquidos", "No es importante: la leche de la cerda le da toda el agua que necesita hasta el destete"],
+  ["LCQUIZ", "3", "Una camada está dispersa por todo el corral, lejos de la lámpara, echada de lado y respirando rápido. ¿Qué hace?", "Bajar la lámpara para darles más calor", "Bajar la lámpara para darles más calor, porque respirar rápido es señal de frío"],
+  ["GPQUIZ", "6", "Ante una caída repentina de producción con calor, ¿qué se revisa primero?", "El precio del alimento", "La marca del alimento, para cambiarla por una con más proteína"],
+  ["GPQUIZ", "6", "¿Cuál es el orden correcto entre lotes?", "Meter el lote nuevo y después limpiar", "Desinfectar sobre la cama vieja y meter el lote nuevo el mismo día para no perder tiempo"],
+  ["GPQUIZ", "4", "¿Qué es lo primero que se revisa cada mañana en el galpón?", "El precio del huevo", "El precio del huevo en el mercado, para decidir a quién venderle ese día"],
+  ["PBQUIZ", "2", "¿Cuál es el orden correcto de limpieza entre lotes?", "Echar desinfectante sobre la cama vieja", "Echar desinfectante sobre la cama vieja y meter el lote nuevo para no perder días"],
+  ["PBQUIZ", "2", "¿Qué cama es adecuada?", "Húmeda para que no haya polvo", "Húmeda y bien apisonada para que no levante polvo ni se mueva con el viento"],
+  ["PBQUIZ", "3", "Al día siguiente de la llegada toca el buche de varios pollitos y está lleno y blando. ¿Qué indica?", "Que están enfermos", "Que están enfermos y hay que separarlos del lote"],
+  ["PBQUIZ", "3", "Los pollitos están lejos de la criadora, contra las paredes y jadeando. ¿Qué pasa?", "Les falta luz", "Tienen frío y buscan las paredes para calentarse"],
+  ["PBQUIZ", "6", "¿Qué se hace con los pollos muertos?", "Se dejan en el galpón", "Se dejan en un rincón del galpón hasta el final del lote para contarlos todos juntos"],
+  ["PBQUIZ", "9", "¿Cuál de estos terrenos es mejor para el galpón?", "Bajo, que se inunda, junto a otra granja de pollos", "Bajo y cerca de otra granja de pollos, para compartir el camión del alimento y la cosecha"],
+  ["PBQUIZ", "1", "¿Cómo se trabaja un lote de pollos de engorde?", "Entran y salen pollos de distintas edades todo el tiempo", "Entran y salen pollos de distintas edades todo el tiempo, para tener venta todas las semanas"],
+  ["PBQUIZ", "6", "¿Qué es la bioseguridad?", "Un tipo de alimento", "Las vacunas y los antibióticos que se ponen a todos los pollos el primer día para que no se enfermen"],
+  ["PBQUIZ", "9", "¿Qué debe decidir primero al planificar un proyecto de pollos?", "La marca de los bebederos", "La marca de los bebederos y comederos que va a comprar para el galpón"],
+  ["PBQUIZ", "11", "¿Qué es el capital de trabajo?", "El sueldo del productor", "El sueldo del productor y de sus empleados durante todo el año, aunque no haya lotes"],
+  ["PBQUIZ", "12", "Según las guías de las líneas, ¿cuánto antes del procesamiento se retira el alimento?", "30 minutos", "30 minutos antes de subirlos al camión, para que lleguen pesando más"],
+  ["BVQUIZ", "4", "Una vaca tiene costillas, columna y cadera muy marcadas, sin grasa. ¿Qué condición corporal tiene?", "Condición 5: muy gorda", "Condición 3: normal, porque se le ven los huesos de la cadera"],
+  ["BVQUIZ", "6", "¿Cuáles son las dos enfermedades del programa oficial de DIGEGA que se mencionan en el curso?", "Garrapata y gusanera", "Garrapata y gusanera, que son las que más se ven en las fincas del país"],
+  ["BVQUIZ", "6", "Compra 5 vacas nuevas. ¿Qué hace antes de juntarlas con el hato?", "Las junta el mismo día porque son de confianza", "Las junta el mismo día porque vienen de una finca de confianza y se ven sanas"],
+  ["BVQUIZ", "6", "Mientras llega el veterinario con una vaca decaída, ¿qué NO debe hacer?", "Darle sombra y agua cerca", "Anotar la hora, la temperatura y lo que ha comido para contárselo al veterinario"],
+  ["BVQUIZ", "10", "Un ternero con diarrea líquida y ojos hundidos. ¿Cuál es el principal peligro?", "El exceso de peso", "Que pierda el apetito por unos días y engorde menos"],
+  ["BVQUIZ", "14", "Un animal está caído y no se levanta. ¿Qué nivel de urgencia es?", "Consulta de la semana", "Consulta de la semana, si sigue comiendo algo de pasto"],
+  ["BVQUIZ", "3", "Si el pasto de su finca cuesta RD$ 1.64 por kg de materia seca y el concentrado RD$ 35.56, ¿qué conviene como base de la dieta?", "El concentrado, porque trae más energía", "El concentrado, porque trae más energía y así el animal llega antes al peso de venta"],
+  ["BVQUIZ", "13", "20 UA comen 11.25 kg de materia seca al día. ¿Cuánto necesitan en 90 días?", "1,012 kg", "Unos 1,012 kg"],
+  ["APQUIZ", "1", "¿Cuál es la función de los zánganos?", "Defender la colmena", "Defender la colmena con su aguijón cuando llega un intruso"],
+  ["APQUIZ", "2", "¿Hacia dónde debe trabajar el apicultor respecto a la piquera?", "Siempre parado frente a la piquera", "Siempre parado frente a la piquera, para ver bien qué entra y qué sale"],
+  ["APQUIZ", "2", "¿Qué lugar es mejor para un apiario?", "Loma a pleno sol, sin agua, junto a un conuco que fumigan", "Patio de la casa, junto a la cocina y al tanque de agua, para vigilar las colmenas todo el día"],
+  ["APQUIZ", "2", "¿A qué altura conviene poner las colmenas?", "En el techo de la casa", "Directamente sobre el suelo, para que la colmena no se caiga con el viento"],
+  ["APQUIZ", "3", "¿En qué caja vive la reina y está la cría?", "En el alza melaria", "En el alza melaria, que es la caja de arriba"],
+  ["APQUIZ", "3", "¿Qué protege la careta o velo?", "La espalda", "Las manos y los antebrazos al sacar los marcos"],
+  ["APQUIZ", "4", "Revisó los 10 marcos y no vio a la reina, pero hay huevos y larvas de varias edades. ¿Qué hace?", "Comprar una reina nueva ya", "Comprar una reina nueva ya, porque si no se ve la reina la colonia está huérfana"],
+  ["APQUIZ", "4", "Ve huevos parados en el fondo de las celdas. ¿Qué le dice?", "Que la colonia está huérfana", "Que la colonia está huérfana y las obreras empezaron a poner huevos"],
+  ["APQUIZ", "8", "¿Qué función cumple la reina en la «empresa» colmena?", "Construcción", "Construcción de los panales y defensa de la colmena"],
+  ["APQUIZ", "1", "¿Qué hacen las obreras?", "Solo fecundar a la reina", "Solo fecundar a la reina y cuidar la entrada de la colmena por la noche"],
+  ["APQUIZ", "6", "¿Cuál es una medida básica de bioseguridad?", "Pasar marcos de una colmena enferma a una sana", "Pasar marcos de una colmena enferma a una sana para que se recupere más rápido"],
+  ["APQUIZ", "7", "¿Cuándo está lista una alza para cosechar?", "Cuando tiene néctar fresco", "Cuando tiene néctar fresco brillando en las celdas, aunque no esté tapado"],
+  ["TLQUIZ", "1", "¿Qué institución regula la acuicultura en República Dominicana?", "El ayuntamiento de cada municipio", "El ayuntamiento de cada municipio, que da el permiso para abrir el estanque"],
+  ["TLQUIZ", "1", "¿Cuál es la especie de tilapia más cultivada?", "Tilapia de río silvestre", "La tilapia de río silvestre que se pesca en las presas del país"],
+  ["TLQUIZ", "6", "¿Qué se anota en el registro de tratamientos?", "Solo el nombre del vecino que lo recomendó", "Solo el nombre del vecino que lo recomendó y cuánto costó el producto en la tienda"],
+  ["TLQUIZ", "6", "¿Con qué empiezan la mayoría de los brotes de enfermedad en acuicultura?", "Con el alimento flotante", "Con el alimento flotante, que ensucia el agua más que el alimento que se hunde"],
+  ["TLQUIZ", "6", "¿Qué se hace con los peces muertos?", "Se dan a los otros peces", "Se dejan en el agua para que los otros peces se los coman y no se desperdicie nada"],
+  ["TLQUIZ", "7", "Durante el vaciado y la concentración de los peces, SRAC 282 recomienda mantener el oxígeno en:", "No importa", "No importa, porque el vaciado dura pocas horas"],
+  ["TLQUIZ", "8", "(Módulo 1) Ana tiene suelo arcilloso, agua de pozo, apagones y poca experiencia. ¿Qué sistema le conviene para empezar?", "Tanques con alta densidad sin planta", "Tanques con alta densidad sin planta eléctrica, para producir más desde el primer ciclo"],
+  ["TLQUIZ", "8", "(Módulo 8) Ingresos RD$ 76,500 y costo total RD$ 55,440. ¿Cuál es el margen operativo?", "RD$ 131,940", "RD$ 131,940 (ingresos más costos)"],
+  ["TLQUIZ", "8", "(Módulo 2) Un tanque redondo de 5 m de diámetro tiene 1 m de agua. ¿Cuál es su volumen aproximado?", "78.5 m³", "Unos 78.5 m³ (3.14 × 5 × 5)"],
+  ["TLQUIZ", "3", "¿Cuál es una señal de un lote de alevines sano?", "Peces quietos en el fondo de la bolsa", "Peces quietos en el fondo de la bolsa, porque están descansando del viaje"],
+  ["TLQUIZ", "3", "¿Para qué se flotan las bolsas cerradas en el agua de la unidad?", "Para que los alevines descansen del viaje durante un día", "Para que los alevines descansen del viaje durante un día entero antes de soltarlos"],
+  ["TLQUIZ", "7", "¿Quién define la talla de cosecha?", "El productor, sin preguntar", "El productor, sin preguntar, porque es quien conoce mejor sus peces"],
+  ["TLQUIZ", "2", "¿Qué conviene saber primero de una fuente de agua?", "Cuánta agua hay en el mejor mes", "Cuánta agua hay en el mejor mes del año, que es cuando más se va a producir"],
+  ["TLQUIZ", "4", "¿En qué rango de temperatura crece mejor la tilapia, según SRAC 282?", "La temperatura no influye", "La temperatura no influye si el agua tiene suficiente oxígeno"],
+  ["TLQUIZ", "8", "(Módulo 1) ¿Por qué es riesgoso sembrar machos y hembras juntos en un estanque?", "Porque los machos se mueren", "Porque los machos se comen a todas las hembras y el lote se queda sin peces"],
+  ["CBQUIZ", "2", "¿Dónde debe estar el área de cuarentena?", "Junto al dormidero del rebaño", "Junto al dormidero del rebaño, para que el animal nuevo no se sienta solo"],
+  ["CBQUIZ", "2", "¿Por qué la cabra necesita un techo seco?", "Porque no le gusta el sol", "Porque el sol directo le quema la piel y le baja la leche a cualquier hora"],
+  ["CBQUIZ", "3", "¿Qué hace con un animal recién comprado?", "Lo suelta con el rebaño el mismo día", "Lo suelta con el rebaño el mismo día para que se adapte rápido al grupo"],
+  ["CBQUIZ", "3", "Le ofrecen una cabra muy barata, flaca, que tose y cojea. ¿Qué hace?", "La compra y la mezcla rápido", "La compra porque está barata y la mezcla rápido para que engorde con las demás"],
+  ["CBQUIZ", "4", "¿Cuál es la base de la alimentación de cabras y ovejas?", "El grano", "El grano, porque engorda más rápido"],
+  ["CBQUIZ", "4", "En una sequía, varias ovejas están flacas y 5 están por parir. ¿A quién se prioriza?", "A las más gordas", "A las más gordas, porque son las que se van a vender primero"],
+  ["CBQUIZ", "5", "¿Cuánto dura, en promedio, la gestación de la cabra?", "Unos 280 días", "Unos 280 días, igual que la vaca"],
+  ["CBQUIZ", "5", "¿Por qué se cambia el macho antes de que sus hijas lleguen a la edad de servicio?", "No hace falta cambiarlo", "No hace falta cambiarlo si es un buen macho y da crías grandes"],
+  ["CBQUIZ", "6", "¿Qué favorece los problemas de pezuñas?", "El piso seco", "El piso seco y duro del corral donde duermen"],
+  ["CBQUIZ", "6", "Un animal está echado, débil y no come. ¿Qué hace primero?", "Le da cualquier medicamento", "Le da el medicamento que tenga en la casa y espera dos días a ver si mejora"],
+  ["CBQUIZ", "6", "En República Dominicana, ¿qué institución oficial se ocupa de la sanidad animal y de las guías de movilización?", "El ayuntamiento", "El ayuntamiento del municipio donde está la finca"],
+  ["CBQUIZ", "7", "¿Qué documento emite DIGEGA para transportar animales?", "La licencia de conducir", "La licencia de conducir del dueño del camión"],
+  ["CBQUIZ", "8", "(Módulo 8) ¿Cuál de estos es una inversión y no un gasto del período?", "La mano de obra del mes", "La mano de obra del mes que se usó para cuidar el rebaño"],
+  ["CBQUIZ", "8", "(Módulo 2) ¿Por qué se separa a los machos?", "Porque pelean con el dueño", "Porque los machos comen más y hay que darles otra comida"],
+  ["CBQUIZ", "8", "(Módulo 2) ¿Qué punto no puede faltar antes de traer animales?", "Una casa nueva", "Un corral nuevo de cemento con techo de zinc"],
+  ["CBQUIZ", "1", "¿Cómo come la cabra, a diferencia de la oveja?", "Solo come hierba a ras del suelo", "Solo come hierba a ras del suelo, igual que la oveja y la vaca"],
+  ["GNQUIZ", "1", "¿Cómo se sabe si hay mercado para sus guineas?", "Por una estadística nacional de consumo", "Por una estadística nacional de consumo, que dice cuántas guineas se comen en el país"],
+  ["GNQUIZ", "1", "En el clima dominicano, ¿qué le hace más daño a la guinea?", "El sol de la mañana", "El sol de la mañana, que les sube la temperatura del cuerpo"],
+  ["GNQUIZ", "6", "Su promedio es 0.3 muertes por día y hoy murieron 4 aves. Con la regla del curso (3 o más y más de 3 veces el promedio), ¿es una mortalidad inusual?", "Solo si mañana mueren más", "No: hay que esperar a que mueran más de 10 aves en un solo día"],
+  ["GNQUIZ", "6", "¿Qué favorece la coccidiosis en aves jóvenes?", "Agua limpia", "Agua limpia y fresca todos los días en los bebederos"],
+  ["GNQUIZ", "6", "¿Qué orden de visita protege mejor al lote?", "Primero las enfermas, luego las sanas", "Primero las enfermas, para atenderlas rápido, y luego las sanas y la cuarentena"],
+  ["GNQUIZ", "8", "¿Cuántos días tarda en nacer un huevo de guinea?", "18 a 19", "21 días, igual que el huevo de gallina"],
+  ["GNQUIZ", "10", "¿Cómo deben ser los nidos para que la guinea los use?", "Abiertos y en el centro del corral", "Abiertos y en el centro del corral, para que la guinea los vea desde lejos"],
+  ["GNQUIZ", "11", "Caso hipotético: hay alerta sanitaria de aves en su provincia y las autoridades piden encerrar las aves. ¿Qué hace?", "Sigue soltándolas porque así comen gratis", "Sigue soltándolas porque así comen gratis y las guineas son más resistentes que las gallinas"],
+  ["GNQUIZ", "11", "¿Qué control diario es clave en el sistema semiintensivo?", "Cambiar el alimento cada día", "Cambiar el alimento cada día para que no se aburran de comer lo mismo"],
+  ["GNQUIZ", "14", "¿Qué conviene poner por escrito al negociar con un comprador?", "Nada, basta la palabra", "Nada, basta la palabra del comprador si ya le ha comprado otras veces"],
+  ["GNQUIZ", "14", "¿Qué es lo primero para validar la demanda?", "Publicar en redes sin tener aves", "Publicar en redes sin tener aves y contar los «me gusta» para saber cuántas guineas se venderán"],
+  ["GNQUIZ", "15", "En la matriz de riesgos, ¿por cuáles empieza?", "Por los menos probables", "Por los menos probables, porque son los que más sorprenden al productor"],
+  ["GNQUIZ", "15", "¿Qué es un plan de negocio para su granja de guineas?", "Una garantía de ganancias", "Una garantía de ganancias que se presenta al banco para que preste el dinero"],
+  ["GNQUIZ", "2", "¿Cuál es la señal más confiable para distinguir una hembra de guinea?", "El tamaño de las patas", "El tamaño de las patas y de las barbillas, que en la hembra son más pequeñas"],
+  ["GNQUIZ", "3", "¿Qué necesita el corral de guineas que muchas veces no tiene el de gallinas?", "Paredes completamente cerradas", "Paredes completamente cerradas y piso de cemento para que no escarben"],
+  ["GNQUIZ", "4", "¿Por qué los bebederos de guineítos deben ser poco profundos o tener piedras dentro?", "Para que el agua esté fría", "Para que el agua esté fría y los guineítos no la desperdicien jugando"],
+  ["GNQUIZ", "9", "Una muestra pesaba 450 g y 14 días después pesa 620 g. ¿Cuál es la ganancia diaria?", "170 g/día", "170 g/día, la diferencia entre los dos pesos"],
+  ["GNQUIZ", "10", "¿Qué es la trazabilidad en una granja pequeña?", "Un tipo de alimento", "Un tipo de registro que solo exigen las granjas grandes que exportan sus productos"],
+  ["GNQUIZ", "13", "¿Qué debe incluir la inversión inicial además de instalaciones, equipos y aves?", "Las ventas futuras", "Las ventas futuras del primer año, que se cuentan como dinero ya disponible"],
+  ["RTQUIZ", "1", "Si mañana consigues más espacio o más dinero…", "La recomendación ya no sirve para nada", "Tienes que empezar el curso desde cero y perder todo lo que avanzaste"],
+  ["RTQUIZ", "1", "Antes de escoger una crianza, ¿qué conviene revisar?", "Cuál está de moda en las redes", "Cuál está de moda en las redes y cuál le está dejando más dinero a un conocido tuyo"],
+  ["RTQUIZ", "2", "Las guineas ponen huevos…", "Todos los días del año", "Todos los días del año, igual que una gallina ponedora de galpón"],
+  ["RTQUIZ", "2", "¿Qué crianza sufre más con los apagones?", "Las abejas", "Las abejas, porque la colmena necesita luz para producir miel"],
+  ["RTQUIZ", "3", "Comparar crianzas sirve para…", "Escoger la que tenga más animales", "Escoger la que tenga más animales, porque más animales siempre dejan más ganancia"],
+  ["RTQUIZ", "3", "Vendes RD$ 100 y te costó RD$ 95 producirlo. ¿Qué significa?", "Que es un gran negocio porque vendes mucho", "Que es un gran negocio, porque lo que importa es vender mucho aunque se gane poco en cada venta"],
+  ["RTQUIZ", "5", "¿Qué es lo que más se olvida al calcular cuánto se necesita para empezar?", "El precio de los animales", "El precio de los animales, que siempre es el gasto más grande del proyecto"],
+  ["RTQUIZ", "5", "Tu presupuesto da más de lo que tienes. ¿Qué es lo sensato?", "Empezar igual y ver qué pasa", "Empezar igual con todo el proyecto y pagar lo que falte con las primeras ventas"],
+  ["RTQUIZ", "6", "Vacunas, tratamientos y dosis…", "Los copio de lo que hace un vecino", "Los copio de lo que hace un vecino que ya tiene años criando la misma especie"],
+  ["RTQUIZ", "6", "¿Qué haces con un animal nuevo que compraste?", "Lo junto de una vez", "Lo junto de una vez con los demás para que se acostumbre rápido al grupo"],
+  ["RTQUIZ", "8", "Tu plan de 30 días empieza por…", "Construir la instalación más grande posible", "Construir la instalación más grande posible para no tener que ampliarla después"],
+  ["RTQUIZ", "8", "Tu resultado de este curso es…", "Obligatorio: no puedes elegir otra crianza", "Una decisión obligatoria: después no puedes cambiar de crianza ni tomar otro curso"],
+  ["RTQUIZ", "4", "Un intermediario te ofrece llevarse todo el lote. ¿Qué debes saber?", "Que siempre paga lo mejor", "Que siempre paga el mejor precio del mercado porque compra en volumen y te ahorra todo el trabajo"],
+  ["RTQUIZ", "7", "Nunca has criado y te ofrecen muchos animales baratos. Lo más sensato es…", "Comprarlos todos ya", "Comprarlos todos ya, porque una oportunidad así de barata no se vuelve a presentar"]
+];
+var hechos = 0, faltan = [];
+CAMBIOS.forEach(function(c){
+  var banco; try{ banco = window[c[0]] || eval(c[0]); }catch(e){ banco = null; }
+  var lista = banco && banco[c[1]];
+  if(!Array.isArray(lista)){ faltan.push(c[0] + ' ' + c[1]); return; }
+  var ok = lista.some(function(q){
+    if(Array.isArray(q)){
+      if(q[0] !== c[2] || !Array.isArray(q[1])) return false;
+      for(var y = 0; y < q[1].length; y++){ if(q[1][y][0] === c[4]) return true; }  /* ya aplicado (pregunta compartida) */
+      for(var j = 0; j < q[1].length; j++){
+        if(q[1][j][0] === c[3] && q[1][j][1] !== true){ q[1][j][0] = c[4]; hechos++; return true; }
+      }
+      return false;
+    }
+    if(!q || q.q !== c[2] || !Array.isArray(q.o)) return false;
+    if(q.o.indexOf(c[4]) >= 0) return true;  /* ya aplicado (pregunta compartida) */
+    var k = q.o.indexOf(c[3]);
+    if(k < 0 || k === q.c) return false;
+    q.o[k] = c[4]; hechos++; return true;
+  });
+  if(!ok) faltan.push(c[0] + ' ' + c[1] + ' «' + String(c[2]).slice(0, 40) + '»');
+});
+window.AGDISTRACTORES = {hechos: hechos, faltan: faltan};
+})();
+
 </script>
+
 
 
 
